@@ -14,6 +14,8 @@ import deviceE2ELight from '/learn/assets/react-native/device-e2e-light.png';
 import deviceE2EDark from '/learn/assets/react-native/device-e2e-dark.png';
 import ThemedImage from '@theme/ThemedImage';
 import edge_to_edge_page_level_props from '/learn/assets/react-native/edge-to-edge-page-level-config.png';
+import bottom_inset_issue from '/learn/assets/react-native/edge-to-edge-apps/bottom-inset-issue.png';
+import bottom_inset_fixed from '/learn/assets/react-native/edge-to-edge-apps/bottom-inset-fixed.png';
 
 WaveMaker supports edge-to-edge layouts and auto-hide app navigation bars for mobile apps. These features provide a modern, immersive user experience and give developers precise control over layout and scroll behavior. These can be customized at app level and page level.
 
@@ -62,6 +64,49 @@ WaveMaker supports edge-to-edge layouts and auto-hide app navigation bars for mo
     <figcaption>App with edge-to-edge</figcaption>
   </figure>
 </div>
+
+### Handling the Bottom Inset on Pages Without a Tab Bar
+
+With edge-to-edge enabled, pages draw behind the device navigation bar at the bottom of the screen.
+
+- **Pages with a tab bar:** handled by the runtime. The tab bar adds the device navbar height to its own padding.
+- **Pages without a tab bar:** nothing adds that space. The bottom-most content, such as a fixed Login or Submit button or the last item of a list, sits under the system buttons or the gesture handle, where it is partly hidden and hard to tap.
+
+<div style={{ display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap' }}>
+  <figure style={{ textAlign: 'center', margin:0 }}>
+    <img src={bottom_inset_issue} style={{ maxWidth: 220, width: '100%' }} alt="Without bottom inset: button hidden behind the device navigation bar" />
+    <figcaption>Issue: button behind the device navbar</figcaption>
+  </figure>
+  <figure style={{ textAlign: 'center', margin:0 }}>
+    <img src={bottom_inset_fixed} style={{ maxWidth: 220, width: '100%' }} alt="With bottom inset: button sits above the device navigation bar" />
+    <figcaption>After adding the bottom inset: button fully visible</figcaption>
+  </figure>
+</div>
+
+**Fix:** add bottom padding equal to the bottom safe-area inset to the bottom-most container of the page.
+
+1. In the app script (`app.js`), set the bottom inset as a theme variable when each page loads:
+
+   ```javascript
+   App.onPageReady = function (activePageName, activePageScope, $activePageEl) {
+       App.setThemeVariables({
+           "--my-insets-bottom": App?.statusbarInsets?.bottom
+       });
+   };
+   ```
+
+2. In the page styles, use the variable as the bottom padding of the bottom-most container, and add the class to that container:
+
+   ```css
+   .app-bottom-inset {
+       padding-bottom: var(--my-insets-bottom);
+   }
+   ```
+
+Keep these points in mind:
+
+- **Use the live inset, not a fixed number.** The inset differs by device and navigation mode (3-button or gesture), so a hard-coded value will be wrong on some devices.
+- **Applies to:** every page that has no tab bar and has content anchored to, or scrolling to, the bottom of the screen.
 
 ## Auto-Hide Navbars
 
